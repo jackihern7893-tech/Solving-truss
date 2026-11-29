@@ -4,7 +4,9 @@ from solver import solve_triangle_truss
 
 st.title("🔺 Truss Solver")
 
-# Session Storage
+# ==================
+# SESSION STORAGE
+# ==================
 
 if "nodes" not in st.session_state:
     st.session_state.nodes = []
@@ -17,7 +19,6 @@ if "supports" not in st.session_state:
 
 if "loads" not in st.session_state:
     st.session_state.loads = []
-
 
 # ==================
 # ADD NODE
@@ -47,7 +48,6 @@ if st.button("Add Node"):
         }
     )
 
-
 # ==================
 # DISPLAY NODES
 # ==================
@@ -64,7 +64,6 @@ node_names = [
     node["name"]
     for node in st.session_state.nodes
 ]
-
 
 # ==================
 # ADD MEMBER
@@ -94,7 +93,6 @@ if len(node_names) >= 2:
                 (start_node, end_node)
             )
 
-
 # ==================
 # DISPLAY MEMBERS
 # ==================
@@ -107,9 +105,8 @@ for member in st.session_state.members:
         f"{member[0]} -> {member[1]}"
     )
 
-
 # ==================
-# ADD SUPPORTS
+# ADD SUPPORT
 # ==================
 
 st.header("Add Support")
@@ -137,7 +134,6 @@ if len(node_names) > 0:
             }
         )
 
-
 # ==================
 # DISPLAY SUPPORTS
 # ==================
@@ -150,9 +146,8 @@ for support in st.session_state.supports:
         f"{support['node']} : {support['type']}"
     )
 
-
 # ==================
-# ADD LOADS
+# ADD LOAD
 # ==================
 
 st.header("Add Load")
@@ -187,7 +182,6 @@ if len(node_names) > 0:
             }
         )
 
-
 # ==================
 # DISPLAY LOADS
 # ==================
@@ -197,9 +191,8 @@ st.header("Current Loads")
 for load in st.session_state.loads:
 
     st.write(
-        f"{load['node']} : Fx={load['fx']}  Fy={load['fy']}"
+        f"{load['node']} : Fx = {load['fx']}  Fy = {load['fy']}"
     )
-
 
 # ==================
 # TRUSS DIAGRAM
@@ -249,11 +242,58 @@ if len(st.session_state.nodes) > 0:
             linewidth=2
         )
 
+    # Draw Supports
+
+    for support in st.session_state.supports:
+
+        node = next(
+            n for n in st.session_state.nodes
+            if n["name"] == support["node"]
+        )
+
+        if support["type"] == "Pin":
+
+            ax.scatter(
+                node["x"],
+                node["y"] - 0.25,
+                marker="^",
+                s=300,
+                color="green"
+            )
+
+        if support["type"] == "Roller":
+
+            ax.scatter(
+                node["x"],
+                node["y"] - 0.25,
+                marker="o",
+                s=150,
+                color="orange"
+            )
+
+    # Draw Loads
+
+    for load in st.session_state.loads:
+
+        node = next(
+            n for n in st.session_state.nodes
+            if n["name"] == load["node"]
+        )
+
+        ax.arrow(
+            node["x"],
+            node["y"],
+            load["fx"] * 0.05,
+            load["fy"] * 0.05,
+            color="red",
+            width=0.02,
+            length_includes_head=True
+        )
+
     ax.set_aspect("equal")
     ax.grid(True)
 
     st.pyplot(fig)
-
 
 # ==================
 # ANALYSIS
@@ -265,7 +305,7 @@ if st.button("Analyze Truss"):
 
     results = solve_triangle_truss()
 
-    st.write("Support Reactions")
+    st.subheader("Support Reactions")
 
     for name, value in results["Reactions"].items():
 
@@ -273,7 +313,7 @@ if st.button("Analyze Truss"):
             f"{name}: {value}"
         )
 
-    st.write("Member Forces")
+    st.subheader("Member Forces")
 
     for name, value in results["Members"].items():
 
