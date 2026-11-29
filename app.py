@@ -303,20 +303,19 @@ st.header("Analysis")
 
 if st.button("Analyze Truss"):
 
-    results = solve_triangle_truss()
+    from solver import solve_truss
 
-    st.subheader("Support Reactions")
+    results = solve_truss(
+        st.session_state.nodes,
+        st.session_state.members,
+        st.session_state.supports,
+        st.session_state.loads
+    )
 
-    for name, value in results["Reactions"].items():
+    st.subheader("Model Summary")
+
+    for key, value in results.items():
 
         st.write(
-            f"{name}: {value}"
-        )
-
-    st.subheader("Member Forces")
-
-    for name, value in results["Members"].items():
-
-        st.write(
-            f"{name}: {value}"
+            f"{key}: {value}"
         )
