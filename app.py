@@ -9,6 +9,13 @@ st.set_page_config(
 
 st.title("🔺 Truss Solver")
 
+project_name = st.text_input(
+    "Project Name",
+    "My Truss Project"
+)
+
+st.write(f"Current Project: {project_name}")
+
 # Reset Button
 if st.button("Reset Project"):
     st.session_state.clear()
@@ -27,7 +34,10 @@ if "supports" not in st.session_state:
 if "loads" not in st.session_state:
     st.session_state.loads = []
 
-# Add Node
+# ----------------------------
+# ADD NODE
+# ----------------------------
+
 st.header("Add Node")
 
 node_name = st.text_input("Node Name")
@@ -43,15 +53,23 @@ if st.button("Add Node"):
         }
     )
 
-# Display Nodes
+# ----------------------------
+# DISPLAY NODES
+# ----------------------------
+
 st.header("Nodes")
 
 for node in st.session_state.nodes:
-    st.write(f"{node['name']} : ({node['x']}, {node['y']})")
+    st.write(
+        f"{node['name']} : ({node['x']}, {node['y']})"
+    )
 
 node_names = [node["name"] for node in st.session_state.nodes]
 
-# Add Member
+# ----------------------------
+# ADD MEMBER
+# ----------------------------
+
 st.header("Add Member")
 
 if len(node_names) >= 2:
@@ -71,17 +89,24 @@ if len(node_names) >= 2:
     if st.button("Add Member"):
 
         if start != end:
+
             st.session_state.members.append(
                 (start, end)
             )
 
-# Display Members
+# ----------------------------
+# DISPLAY MEMBERS
+# ----------------------------
+
 st.header("Members")
 
 for member in st.session_state.members:
-    st.write(f"{member[0]} -> {member[1]}")
+    st.write(f"{member[0]} → {member[1]}")
 
-# Add Support
+# ----------------------------
+# ADD SUPPORT
+# ----------------------------
+
 st.header("Add Support")
 
 if len(node_names) > 0:
@@ -107,7 +132,10 @@ if len(node_names) > 0:
             }
         )
 
-# Display Supports
+# ----------------------------
+# DISPLAY SUPPORTS
+# ----------------------------
+
 st.header("Supports")
 
 for support in st.session_state.supports:
@@ -115,7 +143,10 @@ for support in st.session_state.supports:
         f"{support['node']} : {support['type']}"
     )
 
-# Add Load
+# ----------------------------
+# ADD LOAD
+# ----------------------------
+
 st.header("Add Load")
 
 if len(node_names) > 0:
@@ -148,15 +179,22 @@ if len(node_names) > 0:
             }
         )
 
-# Display Loads
+# ----------------------------
+# DISPLAY LOADS
+# ----------------------------
+
 st.header("Loads")
 
 for load in st.session_state.loads:
+
     st.write(
-        f"{load['node']} : Fx={load['fx']} , Fy={load['fy']}"
+        f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}"
     )
 
-# Analysis
+# ----------------------------
+# ANALYSIS
+# ----------------------------
+
 st.header("Analysis")
 
 if st.button("Analyze Example Truss"):
@@ -165,10 +203,22 @@ if st.button("Analyze Example Truss"):
 
     st.subheader("Support Reactions")
 
+    reactions_data = []
+
     for name, value in results["Reactions"].items():
-        st.write(f"{name}: {value} kN")
+
+        reactions_data.append(
+            {
+                "Reaction": name,
+                "Force (kN)": value
+            }
+        )
+
+    st.table(reactions_data)
 
     st.subheader("Member Forces")
+
+    member_data = []
 
     for name, value in results["Members"].items():
 
@@ -179,11 +229,20 @@ if st.button("Analyze Example Truss"):
         else:
             force_type = "Zero Force"
 
-        st.write(
-            f"{name}: {abs(value):.2f} kN ({force_type})"
+        member_data.append(
+            {
+                "Member": name,
+                "Force (kN)": abs(value),
+                "Type": force_type
+            }
         )
 
-# Diagram
+    st.table(member_data)
+
+# ----------------------------
+# TRUSS DIAGRAM
+# ----------------------------
+
 st.header("Truss Diagram")
 
 if len(st.session_state.nodes) > 0:
@@ -225,6 +284,7 @@ if len(st.session_state.nodes) > 0:
         )
 
     ax.set_aspect("equal")
+
     ax.grid(True)
 
     st.pyplot(fig)
