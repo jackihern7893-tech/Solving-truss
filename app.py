@@ -20,6 +20,15 @@ if "supports" not in st.session_state:
 if "loads" not in st.session_state:
     st.session_state.loads = []
 
+if "edit_member" not in st.session_state:
+    st.session_state.edit_member = None
+
+if "edit_support" not in st.session_state:
+    st.session_state.edit_support = None
+
+if "edit_load" not in st.session_state:
+    st.session_state.edit_load = None
+    
 # ==================
 # ADD NODE
 # ==================
