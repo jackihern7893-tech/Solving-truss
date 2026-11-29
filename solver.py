@@ -8,7 +8,6 @@ def solve_triangle_truss():
             "Ay": 6.0,
             "By": 6.0
         },
-
         "Members": {
             "AB": 4.0,
             "AC": -7.21,
