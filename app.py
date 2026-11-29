@@ -186,11 +186,30 @@ if st.button("Analyze Example Truss"):
 
     results = solve_triangle_truss()
 
-    st.subheader("Results")
+    st.subheader("Support Reactions")
 
-    for key, value in results.items():
-        st.write(f"{key}: {value}")
+    for name, value in results["Reactions"].items():
 
+        st.write(
+            f"{name}: {value} kN"
+        )
+
+    st.subheader("Member Forces")
+
+    for name, value in results["Members"].items():
+
+        if value > 0:
+            force_type = "Tension"
+
+        elif value < 0:
+            force_type = "Compression"
+
+        else:
+            force_type = "Zero Force"
+
+        st.write(
+            f"{name}: {abs(value):.2f} kN ({force_type})"
+        )
 # ==========================
 # TRUSS DIAGRAM
 # ==========================
