@@ -1,4 +1,5 @@
 import streamlit as st
+import matplotlib.pyplot as plt
 from solver import solve_triangle_truss
 
 st.title("🔺 Truss Solver")
@@ -95,6 +96,59 @@ for member in st.session_state.members:
     st.write(
         f"{member[0]} -> {member[1]}"
     )
+
+# -----------------
+# Truss Diagram
+# -----------------
+
+st.header("Truss Diagram")
+
+if len(st.session_state.nodes) > 0:
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    # Draw nodes
+
+    for node in st.session_state.nodes:
+
+        ax.scatter(
+            node["x"],
+            node["y"],
+            s=100,
+            color="blue"
+        )
+
+        ax.text(
+            node["x"],
+            node["y"],
+            node["name"]
+        )
+
+    # Draw members
+
+    for start, end in st.session_state.members:
+
+        node1 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == start
+        )
+
+        node2 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == end
+        )
+
+        ax.plot(
+            [node1["x"], node2["x"]],
+            [node1["y"], node2["y"]],
+            color="black",
+            linewidth=2
+        )
+
+    ax.set_aspect("equal")
+    ax.grid(True)
+
+    st.pyplot(fig)
 
 # -----------------
 # Analysis
