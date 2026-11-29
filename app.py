@@ -445,7 +445,7 @@ for i, (start, end) in enumerate(st.session_state.members):
             length_includes_head=True
         )
 
-    ax.text(
+     ax.text(
     node["x"] + 0.2,
     node["y"] + 0.2,
     f"Fx={load['fx']}\nFy={load['fy']}",
@@ -464,8 +464,7 @@ ax.scatter([], [], marker="o", color="orange", s=100, label="Roller Support")
 ax.plot([], [], color="red", label="Load Arrow")
 
 ax.legend()
-
-    st.pyplot(fig)
+st.pyplot(fig)
 
 # ==================
 # ANALYSIS
