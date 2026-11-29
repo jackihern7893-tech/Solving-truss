@@ -191,13 +191,18 @@ for load in st.session_state.loads:
         f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}"
     )
 
-# ----------------------------
 # ANALYSIS
-# ----------------------------
 
 st.header("Analysis")
 
-if st.button("Analyze Example Truss"):
+if st.button("Analyze Truss"):
+
+    st.subheader("Model Summary")
+
+    st.write(f"Nodes: {len(st.session_state.nodes)}")
+    st.write(f"Members: {len(st.session_state.members)}")
+    st.write(f"Supports: {len(st.session_state.supports)}")
+    st.write(f"Loads: {len(st.session_state.loads)}")
 
     results = solve_triangle_truss()
 
