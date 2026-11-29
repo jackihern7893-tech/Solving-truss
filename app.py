@@ -4,17 +4,24 @@ from solver import solve_triangle_truss
 
 st.title("🔺 Truss Solver")
 
-# Store nodes
+# Session Storage
+
 if "nodes" not in st.session_state:
     st.session_state.nodes = []
 
-# Store members
 if "members" not in st.session_state:
     st.session_state.members = []
 
-# -----------------
-# Add Nodes
-# -----------------
+if "supports" not in st.session_state:
+    st.session_state.supports = []
+
+if "loads" not in st.session_state:
+    st.session_state.loads = []
+
+
+# ==================
+# ADD NODE
+# ==================
 
 st.header("Add Node")
 
@@ -40,9 +47,10 @@ if st.button("Add Node"):
         }
     )
 
-# -----------------
-# Display Nodes
-# -----------------
+
+# ==================
+# DISPLAY NODES
+# ==================
 
 st.header("Current Nodes")
 
@@ -57,9 +65,10 @@ node_names = [
     for node in st.session_state.nodes
 ]
 
-# -----------------
-# Add Members
-# -----------------
+
+# ==================
+# ADD MEMBER
+# ==================
 
 st.header("Add Member")
 
@@ -85,9 +94,10 @@ if len(node_names) >= 2:
                 (start_node, end_node)
             )
 
-# -----------------
-# Display Members
-# -----------------
+
+# ==================
+# DISPLAY MEMBERS
+# ==================
 
 st.header("Current Members")
 
@@ -97,9 +107,103 @@ for member in st.session_state.members:
         f"{member[0]} -> {member[1]}"
     )
 
-# -----------------
-# Truss Diagram
-# -----------------
+
+# ==================
+# ADD SUPPORTS
+# ==================
+
+st.header("Add Support")
+
+if len(node_names) > 0:
+
+    support_node = st.selectbox(
+        "Support Node",
+        node_names,
+        key="support_node"
+    )
+
+    support_type = st.selectbox(
+        "Support Type",
+        ["Pin", "Roller"],
+        key="support_type"
+    )
+
+    if st.button("Add Support"):
+
+        st.session_state.supports.append(
+            {
+                "node": support_node,
+                "type": support_type
+            }
+        )
+
+
+# ==================
+# DISPLAY SUPPORTS
+# ==================
+
+st.header("Current Supports")
+
+for support in st.session_state.supports:
+
+    st.write(
+        f"{support['node']} : {support['type']}"
+    )
+
+
+# ==================
+# ADD LOADS
+# ==================
+
+st.header("Add Load")
+
+if len(node_names) > 0:
+
+    load_node = st.selectbox(
+        "Load Node",
+        node_names,
+        key="load_node"
+    )
+
+    fx = st.number_input(
+        "Fx",
+        value=0.0,
+        key="fx_input"
+    )
+
+    fy = st.number_input(
+        "Fy",
+        value=0.0,
+        key="fy_input"
+    )
+
+    if st.button("Add Load"):
+
+        st.session_state.loads.append(
+            {
+                "node": load_node,
+                "fx": fx,
+                "fy": fy
+            }
+        )
+
+
+# ==================
+# DISPLAY LOADS
+# ==================
+
+st.header("Current Loads")
+
+for load in st.session_state.loads:
+
+    st.write(
+        f"{load['node']} : Fx={load['fx']}  Fy={load['fy']}"
+    )
+
+
+# ==================
+# TRUSS DIAGRAM
+# ==================
 
 st.header("Truss Diagram")
 
@@ -107,15 +211,15 @@ if len(st.session_state.nodes) > 0:
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    # Draw nodes
+    # Draw Nodes
 
     for node in st.session_state.nodes:
 
         ax.scatter(
             node["x"],
             node["y"],
-            s=100,
-            color="blue"
+            color="blue",
+            s=100
         )
 
         ax.text(
@@ -124,7 +228,7 @@ if len(st.session_state.nodes) > 0:
             node["name"]
         )
 
-    # Draw members
+    # Draw Members
 
     for start, end in st.session_state.members:
 
@@ -150,9 +254,10 @@ if len(st.session_state.nodes) > 0:
 
     st.pyplot(fig)
 
-# -----------------
-# Analysis
-# -----------------
+
+# ==================
+# ANALYSIS
+# ==================
 
 st.header("Analysis")
 
