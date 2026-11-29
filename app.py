@@ -444,8 +444,8 @@ for i, (start, end) in enumerate(st.session_state.members):
             width=0.02,
             length_includes_head=True
         )
-
-     ax.text(
+       
+        ax.text(
     node["x"] + 0.2,
     node["y"] + 0.2,
     f"Fx={load['fx']}\nFy={load['fy']}",
