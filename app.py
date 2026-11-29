@@ -349,9 +349,14 @@ st.header("Truss Diagram")
 
 if len(st.session_state.nodes) > 0:
 
+    import math
+
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    # Nodes
+    # ------------------
+    # NODES
+    # ------------------
+
     for node in st.session_state.nodes:
 
         ax.scatter(
@@ -362,44 +367,59 @@ if len(st.session_state.nodes) > 0:
         )
 
         ax.text(
-    node["x"],
-    node["y"] + 0.15,
-    f"{node['name']}\n({node['x']:.1f}, {node['y']:.1f})"
-)
+            node["x"],
+            node["y"] + 0.15,
+            f"{node['name']}\n({node['x']:.1f}, {node['y']:.1f})"
+        )
 
-   # Members
+    # ------------------
+    # MEMBERS
+    # ------------------
 
-for i, (start, end) in enumerate(st.session_state.members):
+    for i, (start, end) in enumerate(st.session_state.members):
 
-    node1 = next(
-        n for n in st.session_state.nodes
-        if n["name"] == start
-    )
+        node1 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == start
+        )
 
-    node2 = next(
-        n for n in st.session_state.nodes
-        if n["name"] == end
-    )
+        node2 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == end
+        )
 
-    ax.plot(
-        [node1["x"], node2["x"]],
-        [node1["y"], node2["y"]],
-        color="black",
-        linewidth=2
-    )
+        ax.plot(
+            [node1["x"], node2["x"]],
+            [node1["y"], node2["y"]],
+            color="black",
+            linewidth=2
+        )
 
-    mx = (node1["x"] + node2["x"]) / 2
-    my = (node1["y"] + node2["y"]) / 2
+        mx = (node1["x"] + node2["x"]) / 2
+        my = (node1["y"] + node2["y"]) / 2
 
-    ax.text(
-        mx,
-        my,
-        f"M{i+1}",
-        color="red",
-        fontweight="bold"
-    )
-    
-    # Supports
+        length = math.sqrt(
+            (node2["x"] - node1["x"])**2 +
+            (node2["y"] - node1["y"])**2
+        )
+
+        ax.text(
+            mx,
+            my,
+            f"{start}-{end}\nL={length:.2f}",
+            color="red",
+            fontsize=9,
+            ha="center",
+            bbox=dict(
+                facecolor="white",
+                alpha=0.7
+            )
+        )
+
+    # ------------------
+    # SUPPORTS
+    # ------------------
+
     for support in st.session_state.supports:
 
         node = next(
@@ -417,7 +437,15 @@ for i, (start, end) in enumerate(st.session_state.members):
                 color="green"
             )
 
-        if support["type"] == "Roller":
+            ax.text(
+                node["x"] - 0.3,
+                node["y"] - 0.6,
+                "Ax, Ay",
+                color="green",
+                fontweight="bold"
+            )
+
+        elif support["type"] == "Roller":
 
             ax.scatter(
                 node["x"],
@@ -427,7 +455,18 @@ for i, (start, end) in enumerate(st.session_state.members):
                 color="orange"
             )
 
-    # Loads
+            ax.text(
+                node["x"] + 0.15,
+                node["y"] - 0.45,
+                "By",
+                color="orange",
+                fontweight="bold"
+            )
+
+    # ------------------
+    # LOADS
+    # ------------------
+
     for load in st.session_state.loads:
 
         node = next(
@@ -444,27 +483,53 @@ for i, (start, end) in enumerate(st.session_state.members):
             width=0.02,
             length_includes_head=True
         )
-       
+
         ax.text(
-    node["x"] + 0.2,
-    node["y"] + 0.2,
-    f"Fx={load['fx']}\nFy={load['fy']}",
-    color="red"
-)
+            node["x"] + 0.2,
+            node["y"] + 0.2,
+            f"Fx={load['fx']}\nFy={load['fy']}",
+            color="red"
+        )
+
+    # ------------------
+    # AXES / LEGEND
+    # ------------------
+
+    ax.set_title("Truss Geometry")
+    ax.set_xlabel("X Coordinate")
+    ax.set_ylabel("Y Coordinate")
 
     ax.set_aspect("equal")
     ax.grid(True)
 
-    ax.set_title("Truss Geometry")
-ax.set_xlabel("X Coordinate")
-ax.set_ylabel("Y Coordinate")
+    ax.scatter(
+        [],
+        [],
+        marker="^",
+        color="green",
+        s=200,
+        label="Pin Support"
+    )
 
-ax.scatter([], [], marker="^", color="green", s=200, label="Pin Support")
-ax.scatter([], [], marker="o", color="orange", s=100, label="Roller Support")
-ax.plot([], [], color="red", label="Load Arrow")
+    ax.scatter(
+        [],
+        [],
+        marker="o",
+        color="orange",
+        s=100,
+        label="Roller Support"
+    )
 
-ax.legend()
-st.pyplot(fig)
+    ax.plot(
+        [],
+        [],
+        color="red",
+        label="Applied Load"
+    )
+
+    ax.legend()
+
+    st.pyplot(fig)
 
 # ==================
 # ANALYSIS
