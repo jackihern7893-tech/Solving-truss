@@ -1,16 +1,8 @@
-import numpy as np
-
-def solve_triangle_truss():
+def solve_truss(nodes, members, supports, loads):
 
     return {
-        "Reactions": {
-            "Ax": 0.0,
-            "Ay": 6.0,
-            "By": 6.0
-        },
-        "Members": {
-            "AB": 4.0,
-            "AC": -7.21,
-            "BC": -7.21
-        }
+        "Node Count": len(nodes),
+        "Member Count": len(members),
+        "Support Count": len(supports),
+        "Load Count": len(loads)
     }
