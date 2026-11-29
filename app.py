@@ -1,6 +1,6 @@
 import streamlit as st
 import matplotlib.pyplot as plt
-from solver import solve_triangle_truss
+from solver import solve_truss
 
 st.title("🔺 Truss Solver")
 
@@ -191,7 +191,7 @@ st.header("Current Loads")
 for load in st.session_state.loads:
 
     st.write(
-        f"{load['node']} : Fx = {load['fx']}  Fy = {load['fy']}"
+        f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}"
     )
 
 # ==================
@@ -204,8 +204,7 @@ if len(st.session_state.nodes) > 0:
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    # Draw Nodes
-
+    # Nodes
     for node in st.session_state.nodes:
 
         ax.scatter(
@@ -221,8 +220,7 @@ if len(st.session_state.nodes) > 0:
             node["name"]
         )
 
-    # Draw Members
-
+    # Members
     for start, end in st.session_state.members:
 
         node1 = next(
@@ -242,8 +240,7 @@ if len(st.session_state.nodes) > 0:
             linewidth=2
         )
 
-    # Draw Supports
-
+    # Supports
     for support in st.session_state.supports:
 
         node = next(
@@ -257,7 +254,7 @@ if len(st.session_state.nodes) > 0:
                 node["x"],
                 node["y"] - 0.25,
                 marker="^",
-                s=300,
+                s=250,
                 color="green"
             )
 
@@ -271,8 +268,7 @@ if len(st.session_state.nodes) > 0:
                 color="orange"
             )
 
-    # Draw Loads
-
+    # Loads
     for load in st.session_state.loads:
 
         node = next(
@@ -302,8 +298,6 @@ if len(st.session_state.nodes) > 0:
 st.header("Analysis")
 
 if st.button("Analyze Truss"):
-
-    from solver import solve_truss
 
     results = solve_truss(
         st.session_state.nodes,
