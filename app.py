@@ -481,10 +481,8 @@ if st.button("Analyze Truss"):
         st.session_state.loads
     )
 
-    st.subheader("Model Summary")
+    st.subheader("Results")
 
     for key, value in results.items():
 
-        st.write(
-            f"{key}: {value}"
-        )
+        st.write(f"{key}: {value}")
