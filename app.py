@@ -7,6 +7,10 @@ st.title("🔺 Truss Solver")
 if "nodes" not in st.session_state:
     st.session_state.nodes = []
 
+# Store members
+if "members" not in st.session_state:
+    st.session_state.members = []
+
 # -----------------
 # Add Nodes
 # -----------------
@@ -45,6 +49,51 @@ for node in st.session_state.nodes:
 
     st.write(
         f"{node['name']} : ({node['x']}, {node['y']})"
+    )
+
+node_names = [
+    node["name"]
+    for node in st.session_state.nodes
+]
+
+# -----------------
+# Add Members
+# -----------------
+
+st.header("Add Member")
+
+if len(node_names) >= 2:
+
+    start_node = st.selectbox(
+        "Start Node",
+        node_names,
+        key="start_node"
+    )
+
+    end_node = st.selectbox(
+        "End Node",
+        node_names,
+        key="end_node"
+    )
+
+    if st.button("Add Member"):
+
+        if start_node != end_node:
+
+            st.session_state.members.append(
+                (start_node, end_node)
+            )
+
+# -----------------
+# Display Members
+# -----------------
+
+st.header("Current Members")
+
+for member in st.session_state.members:
+
+    st.write(
+        f"{member[0]} -> {member[1]}"
     )
 
 # -----------------
