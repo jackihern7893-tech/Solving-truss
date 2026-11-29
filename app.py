@@ -485,4 +485,7 @@ if st.button("Analyze Truss"):
 
     for key, value in results.items():
 
-        st.write(f"{key}: {value}")
+    st.metric(
+        label=key,
+        value=value
+    )
