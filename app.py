@@ -1,17 +1,27 @@
 import streamlit as st
 import matplotlib.pyplot as plt
 
+st.set_page_config(
+    page_title="Truss Solver",
+    layout="wide"
+)
+
 st.title("🔺 Truss Solver")
 
-# Store nodes
+# Session storage
 if "nodes" not in st.session_state:
     st.session_state.nodes = []
 
-# Store members
 if "members" not in st.session_state:
     st.session_state.members = []
 
-# Add nodes
+if "supports" not in st.session_state:
+    st.session_state.supports = []
+
+# ------------------
+# ADD NODES
+# ------------------
+
 st.header("Add Node")
 
 node_name = st.text_input("Node Name")
@@ -19,20 +29,33 @@ x = st.number_input("X Coordinate", value=0.0)
 y = st.number_input("Y Coordinate", value=0.0)
 
 if st.button("Add Node"):
+
     st.session_state.nodes.append(
-        {"name": node_name, "x": x, "y": y}
+        {
+            "name": node_name,
+            "x": x,
+            "y": y
+        }
     )
 
-# Show nodes
+# ------------------
+# SHOW NODES
+# ------------------
+
 st.header("Nodes")
 
 for node in st.session_state.nodes:
-    st.write(f"{node['name']}: ({node['x']}, {node['y']})")
+    st.write(
+        f"{node['name']} : ({node['x']}, {node['y']})"
+    )
 
-# Add members
-st.header("Add Member")
+# ------------------
+# ADD MEMBERS
+# ------------------
 
 node_names = [n["name"] for n in st.session_state.nodes]
+
+st.header("Add Member")
 
 if len(node_names) >= 2:
 
@@ -47,52 +70,89 @@ if len(node_names) >= 2:
     )
 
     if st.button("Add Member"):
-        st.session_state.members.append(
-            (start, end)
-        )
 
-# Show members
+        if start != end:
+            st.session_state.members.append(
+                (start, end)
+            )
+
+# ------------------
+# SHOW MEMBERS
+# ------------------
+
 st.header("Members")
 
 for member in st.session_state.members:
-    st.write(f"{member[0]} → {member[1]}")
+    st.write(
+        f"{member[0]} → {member[1]}"
+    )
 
-# Draw truss
+# ------------------
+# ADD SUPPORTS
+# ------------------
+
+st.header("Add Support")
+
+if len(node_names) > 0:
+
+    support_node = st.selectbox(
+        "Support Node",
+        node_names,
+        key="support"
+    )
+
+    support_type = st.selectbox(
+        "Support Type",
+        ["Pin", "Roller"]
+    )
+
+    if st.button("Add Support"):
+
+        st.session_state.supports.append(
+            {
+                "node": support_node,
+                "type": support_type
+            }
+        )
+
+# ------------------
+# SHOW SUPPORTS
+# ------------------
+
+st.header("Supports")
+
+for support in st.session_state.supports:
+    st.write(
+        f"{support['node']} : {support['type']}"
+    )
+
+# ------------------
+# DRAW TRUSS
+# ------------------
+
 st.header("Truss Diagram")
 
 if len(st.session_state.nodes) > 0:
 
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(8, 6))
 
-    # draw nodes
+    # Draw nodes
     for node in st.session_state.nodes:
-        ax.scatter(node["x"], node["y"], s=100)
+
+        ax.scatter(
+            node["x"],
+            node["y"],
+            s=100,
+            color="blue"
+        )
+
         ax.text(
             node["x"],
             node["y"],
             node["name"]
         )
 
-    # draw members
+    # Draw members
     for start, end in st.session_state.members:
 
-        n1 = next(
-            n for n in st.session_state.nodes
-            if n["name"] == start
-        )
-
-        n2 = next(
-            n for n in st.session_state.nodes
-            if n["name"] == end
-        )
-
-        ax.plot(
-            [n1["x"], n2["x"]],
-            [n1["y"], n2["y"]],
-            linewidth=2
-        )
-
-    ax.set_aspect("equal")
-    ax.grid(True)
-
-    st.pyplot(fig)
+        n1 
