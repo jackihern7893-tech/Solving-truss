@@ -483,9 +483,8 @@ if st.button("Analyze Truss"):
 
     st.subheader("Results")
 
-   for key, value in results.items():
-
-    st.metric(
-        label=key,
-        value=value
-    )
+    for key, value in results.items():
+        st.metric(
+            label=key,
+            value=value
+        )
