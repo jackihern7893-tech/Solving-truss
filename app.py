@@ -8,7 +8,7 @@ st.set_page_config(
 
 st.title("🔺 Truss Solver")
 
-# Session storage
+# Storage
 if "nodes" not in st.session_state:
     st.session_state.nodes = []
 
@@ -18,8 +18,11 @@ if "members" not in st.session_state:
 if "supports" not in st.session_state:
     st.session_state.supports = []
 
+if "loads" not in st.session_state:
+    st.session_state.loads = []
+
 # ------------------
-# ADD NODES
+# ADD NODE
 # ------------------
 
 st.header("Add Node")
@@ -29,13 +32,8 @@ x = st.number_input("X Coordinate", value=0.0)
 y = st.number_input("Y Coordinate", value=0.0)
 
 if st.button("Add Node"):
-
     st.session_state.nodes.append(
-        {
-            "name": node_name,
-            "x": x,
-            "y": y
-        }
+        {"name": node_name, "x": x, "y": y}
     )
 
 # ------------------
@@ -45,15 +43,13 @@ if st.button("Add Node"):
 st.header("Nodes")
 
 for node in st.session_state.nodes:
-    st.write(
-        f"{node['name']} : ({node['x']}, {node['y']})"
-    )
-
-# ------------------
-# ADD MEMBERS
-# ------------------
+    st.write(f"{node['name']} : ({node['x']}, {node['y']})")
 
 node_names = [n["name"] for n in st.session_state.nodes]
+
+# ------------------
+# ADD MEMBER
+# ------------------
 
 st.header("Add Member")
 
@@ -83,12 +79,10 @@ if len(node_names) >= 2:
 st.header("Members")
 
 for member in st.session_state.members:
-    st.write(
-        f"{member[0]} → {member[1]}"
-    )
+    st.write(f"{member[0]} → {member[1]}")
 
 # ------------------
-# ADD SUPPORTS
+# SUPPORTS
 # ------------------
 
 st.header("Add Support")
@@ -115,10 +109,6 @@ if len(node_names) > 0:
             }
         )
 
-# ------------------
-# SHOW SUPPORTS
-# ------------------
-
 st.header("Supports")
 
 for support in st.session_state.supports:
@@ -127,7 +117,49 @@ for support in st.session_state.supports:
     )
 
 # ------------------
-# DRAW TRUSS
+# LOADS
+# ------------------
+
+st.header("Add Load")
+
+if len(node_names) > 0:
+
+    load_node = st.selectbox(
+        "Load Node",
+        node_names,
+        key="load"
+    )
+
+    fx = st.number_input(
+        "Fx",
+        value=0.0
+    )
+
+    fy = st.number_input(
+        "Fy",
+        value=0.0
+    )
+
+    if st.button("Add Load"):
+
+        st.session_state.loads.append(
+            {
+                "node": load_node,
+                "fx": fx,
+                "fy": fy
+            }
+        )
+
+st.header("Loads")
+
+for load in st.session_state.loads:
+
+    st.write(
+        f"{load['node']} : Fx={load['fx']}, Fy={load['fy']}"
+    )
+
+# ------------------
+# DIAGRAM
 # ------------------
 
 st.header("Truss Diagram")
@@ -136,7 +168,6 @@ if len(st.session_state.nodes) > 0:
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    # Draw nodes
     for node in st.session_state.nodes:
 
         ax.scatter(
@@ -152,7 +183,26 @@ if len(st.session_state.nodes) > 0:
             node["name"]
         )
 
-    # Draw members
     for start, end in st.session_state.members:
 
-        n1 
+        n1 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == start
+        )
+
+        n2 = next(
+            n for n in st.session_state.nodes
+            if n["name"] == end
+        )
+
+        ax.plot(
+            [n1["x"], n2["x"]],
+            [n1["y"], n2["y"]],
+            color="black",
+            linewidth=2
+        )
+
+    ax.set_aspect("equal")
+    ax.grid(True)
+
+    st.pyplot(fig)
