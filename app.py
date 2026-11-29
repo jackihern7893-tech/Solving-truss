@@ -1,37 +1,18 @@
 import streamlit as st
 
-st.set_page_config(
-    page_title="Truss Solver",
-    layout="wide"
-)
+st.set_page_config(page_title="Truss Solver", layout="wide")
 
 st.title("🔺 2D Truss Analysis Tool")
 
-st.write(
-    """
-    Welcome to the Truss Solver.
+st.header("Node Input")
 
-    Features coming soon:
-    - Node creation
-    - Member creation
-    - Pin and roller supports
-    - Joint loads
-    - Reaction calculations
-    - Member force calculations
-    """
-)
+x = st.number_input("X Coordinate", value=0.0)
+y = st.number_input("Y Coordinate", value=0.0)
 
-st.header("Example Truss")
+if st.button("Add Node"):
+    st.success(f"Node added at ({x}, {y})")
 
-st.write(
-    """
-    A (Pin) ------ B (Roller)
-         \\      /
-          \\    /
-           \\  /
-             C
-    """
-)
+st.header("Analysis")
 
-if st.button("Analyze"):
-    st.success("Analysis functionality will be added next.")
+if st.button("Analyze Truss"):
+    st.write("Analysis functionality coming soon...")
