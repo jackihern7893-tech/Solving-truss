@@ -362,31 +362,43 @@ if len(st.session_state.nodes) > 0:
         )
 
         ax.text(
-            node["x"],
-            node["y"],
-            node["name"]
-        )
+    node["x"],
+    node["y"] + 0.15,
+    f"{node['name']}\n({node['x']:.1f}, {node['y']:.1f})"
+)
 
-    # Members
-    for start, end in st.session_state.members:
+   # Members
 
-        node1 = next(
-            n for n in st.session_state.nodes
-            if n["name"] == start
-        )
+for i, (start, end) in enumerate(st.session_state.members):
 
-        node2 = next(
-            n for n in st.session_state.nodes
-            if n["name"] == end
-        )
+    node1 = next(
+        n for n in st.session_state.nodes
+        if n["name"] == start
+    )
 
-        ax.plot(
-            [node1["x"], node2["x"]],
-            [node1["y"], node2["y"]],
-            color="black",
-            linewidth=2
-        )
+    node2 = next(
+        n for n in st.session_state.nodes
+        if n["name"] == end
+    )
 
+    ax.plot(
+        [node1["x"], node2["x"]],
+        [node1["y"], node2["y"]],
+        color="black",
+        linewidth=2
+    )
+
+    mx = (node1["x"] + node2["x"]) / 2
+    my = (node1["y"] + node2["y"]) / 2
+
+    ax.text(
+        mx,
+        my,
+        f"M{i+1}",
+        color="red",
+        fontweight="bold"
+    )
+    
     # Supports
     for support in st.session_state.supports:
 
@@ -433,8 +445,25 @@ if len(st.session_state.nodes) > 0:
             length_includes_head=True
         )
 
+    ax.text(
+    node["x"] + 0.2,
+    node["y"] + 0.2,
+    f"Fx={load['fx']}\nFy={load['fy']}",
+    color="red"
+)
+
     ax.set_aspect("equal")
     ax.grid(True)
+
+    ax.set_title("Truss Geometry")
+ax.set_xlabel("X Coordinate")
+ax.set_ylabel("Y Coordinate")
+
+ax.scatter([], [], marker="^", color="green", s=200, label="Pin Support")
+ax.scatter([], [], marker="o", color="orange", s=100, label="Roller Support")
+ax.plot([], [], color="red", label="Load Arrow")
+
+ax.legend()
 
     st.pyplot(fig)
 
