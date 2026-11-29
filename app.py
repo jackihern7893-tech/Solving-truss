@@ -108,11 +108,54 @@ if len(node_names) >= 2:
 
 st.header("Current Members")
 
-for member in st.session_state.members:
+for i, member in enumerate(st.session_state.members):
 
-    st.write(
-        f"{member[0]} -> {member[1]}"
+    col1, col2, col3 = st.columns([4,1,1])
+
+    with col1:
+        st.write(f"{member[0]} -> {member[1]}")
+
+    with col2:
+        if st.button("Edit", key=f"edit_member_{i}"):
+            st.session_state.edit_member = i
+
+    with col3:
+        if st.button("Delete", key=f"delete_member_{i}"):
+            st.session_state.members.pop(i)
+            st.rerun()
+
+if st.session_state.edit_member is not None:
+
+    idx = st.session_state.edit_member
+
+    member = st.session_state.members[idx]
+
+    st.subheader("Edit Member")
+
+    new_start = st.selectbox(
+        "New Start Node",
+        node_names,
+        index=node_names.index(member[0]),
+        key="member_start_edit"
     )
+
+    new_end = st.selectbox(
+        "New End Node",
+        node_names,
+        index=node_names.index(member[1]),
+        key="member_end_edit"
+    )
+
+    if st.button("Save Member"):
+
+        st.session_state.members[idx] = (
+            new_start,
+            new_end
+        )
+
+        st.session_state.edit_member = None
+        st.rerun()
+
 
 # ==================
 # ADD SUPPORT
@@ -149,11 +192,56 @@ if len(node_names) > 0:
 
 st.header("Current Supports")
 
-for support in st.session_state.supports:
+for i, support in enumerate(st.session_state.supports):
 
-    st.write(
-        f"{support['node']} : {support['type']}"
+    col1, col2, col3 = st.columns([4,1,1])
+
+    with col1:
+        st.write(f"{support['node']} : {support['type']}")
+
+    with col2:
+        if st.button("Edit", key=f"edit_support_{i}"):
+            st.session_state.edit_support = i
+
+    with col3:
+        if st.button("Delete", key=f"delete_support_{i}"):
+            st.session_state.supports.pop(i)
+            st.rerun()
+
+if st.session_state.edit_support is not None:
+
+    idx = st.session_state.edit_support
+
+    support = st.session_state.supports[idx]
+
+    st.subheader("Edit Support")
+
+    new_node = st.selectbox(
+        "Support Node",
+        node_names,
+        index=node_names.index(support["node"]),
+        key="support_node_edit"
     )
+
+    new_type = st.selectbox(
+        "Support Type",
+        ["Pin", "Roller"],
+        index=["Pin", "Roller"].index(
+            support["type"]
+        ),
+        key="support_type_edit"
+    )
+
+    if st.button("Save Support"):
+
+        st.session_state.supports[idx] = {
+            "node": new_node,
+            "type": new_type
+        }
+
+        st.session_state.edit_support = None
+        st.rerun()
+
 
 # ==================
 # ADD LOAD
@@ -197,11 +285,61 @@ if len(node_names) > 0:
 
 st.header("Current Loads")
 
-for load in st.session_state.loads:
+for i, load in enumerate(st.session_state.loads):
 
-    st.write(
-        f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}"
+    col1, col2, col3 = st.columns([4,1,1])
+
+    with col1:
+        st.write(
+            f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}"
+        )
+
+    with col2:
+        if st.button("Edit", key=f"edit_load_{i}"):
+            st.session_state.edit_load = i
+
+    with col3:
+        if st.button("Delete", key=f"delete_load_{i}"):
+            st.session_state.loads.pop(i)
+            st.rerun()
+
+if st.session_state.edit_load is not None:
+
+    idx = st.session_state.edit_load
+
+    load = st.session_state.loads[idx]
+
+    st.subheader("Edit Load")
+
+    new_node = st.selectbox(
+        "Load Node",
+        node_names,
+        index=node_names.index(load["node"]),
+        key="load_node_edit"
     )
+
+    new_fx = st.number_input(
+        "Edit Fx",
+        value=float(load["fx"]),
+        key="edit_fx"
+    )
+
+    new_fy = st.number_input(
+        "Edit Fy",
+        value=float(load["fy"]),
+        key="edit_fy"
+    )
+
+    if st.button("Save Load"):
+
+        st.session_state.loads[idx] = {
+            "node": new_node,
+            "fx": new_fx,
+            "fy": new_fy
+        }
+
+        st.session_state.edit_load = None
+        st.rerun()
 
 # ==================
 # TRUSS DIAGRAM
