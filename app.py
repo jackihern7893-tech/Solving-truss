@@ -206,6 +206,4 @@ if len(node_names) > 0:
 st.header("Loads")
 
 for load in st.session_state.loads:
-
-    st.write(
-        f"{load['node']} : 
+    st.write(f"{load['node']} : Fx = {load['fx']} , Fy = {load['fy']}")
