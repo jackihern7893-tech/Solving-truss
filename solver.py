@@ -81,11 +81,48 @@ def solve_truss(nodes, members, supports, loads):
 
     return {
 
+        "Member Count": len(member_data),
+
         "Ax": round(Ax, 3),
         "Ay": round(Ay, 3),
         "By": round(By, 3),
+        
+        "Members": member_data
 
         "AB Force": member_forces.get("AB", "N/A"),
         "AC Force": member_forces.get("AC", "N/A"),
         "BC Force": member_forces.get("BC", "N/A")
     }
+      
+    # -------------------
+    # Member Geometry
+    # -------------------
+
+    member_data = []
+
+    for start, end in members:
+
+        node1 = next(
+            n for n in nodes
+            if n["name"] == start
+        )
+
+        node2 = next(
+            n for n in nodes
+            if n["name"] == end
+        )
+
+        dx = node2["x"] - node1["x"]
+        dy = node2["y"] - node1["y"]
+
+        L = (dx**2 + dy**2) ** 0.5
+
+        cx = dx / L
+        cy = dy / L
+
+        member_data.append({
+            "member": f"{start}-{end}",
+            "length": round(L, 3),
+            "cx": round(cx, 3),
+            "cy": round(cy, 3)
+        })
