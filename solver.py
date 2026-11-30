@@ -1,13 +1,24 @@
+import numpy as np
+
 def solve_truss(nodes, members, supports, loads):
 
     results = {}
 
-    results["Node Count"] = len(nodes)
-    results["Member Count"] = len(members)
+    # -------------------
+    # Basic Model Stats
+    # -------------------
+
+    j = len(nodes)
+    m = len(members)
+
+    results["Node Count"] = j
+    results["Member Count"] = m
     results["Support Count"] = len(supports)
     results["Load Count"] = len(loads)
 
-    # Support reactions
+    # -------------------
+    # Determine Supports
+    # -------------------
 
     pin = None
     roller = None
@@ -28,6 +39,10 @@ def solve_truss(nodes, members, supports, loads):
 
         return results
 
+    # -------------------
+    # Support Coordinates
+    # -------------------
+
     pin_node = next(
         n for n in nodes
         if n["name"] == pin["node"]
@@ -40,6 +55,10 @@ def solve_truss(nodes, members, supports, loads):
 
     x_pin = pin_node["x"]
     x_roller = roller_node["x"]
+
+    # -------------------
+    # Applied Loads
+    # -------------------
 
     total_fx = 0.0
     total_fy = 0.0
@@ -62,21 +81,45 @@ def solve_truss(nodes, members, supports, loads):
 
         total_moment += dx * fy
 
+    # -------------------
+    # Reactions
+    # -------------------
+
     span = x_roller - x_pin
 
-    if span != 0:
+    if span == 0:
 
-        By = -total_moment / span
+        results["Error"] = (
+            "Supports cannot be vertically aligned."
+        )
 
-        Ay = -total_fy - By
+        return results
 
-        Ax = -total_fx
+    By = -total_moment / span
 
-        results["Ax"] = round(Ax, 3)
-        results["Ay"] = round(Ay, 3)
-        results["By"] = round(By, 3)
+    Ay = -total_fy - By
 
+    Ax = -total_fx
+
+    results["Ax"] = round(Ax, 3)
+    results["Ay"] = round(Ay, 3)
+    results["By"] = round(By, 3)
+
+    # -------------------
+    # Node Numbering
+    # -------------------
+
+    node_map = {}
+
+    for i, node in enumerate(nodes):
+
+        node_map[node["name"]] = i
+
+    results["Node Map"] = str(node_map)
+
+    # -------------------
     # Member Geometry
+    # -------------------
 
     member_geometry = []
 
@@ -97,10 +140,42 @@ def solve_truss(nodes, members, supports, loads):
 
         length = (dx**2 + dy**2) ** 0.5
 
+        cx = dx / length
+        cy = dy / length
+
         member_geometry.append(
-            f"{start}-{end}  Length={length:.3f}"
+            {
+                "Member": f"{start}-{end}",
+                "Length": round(length, 3),
+                "cx": round(cx, 3),
+                "cy": round(cy, 3)
+            }
         )
 
-    results["Member Geometry"] = member_geometry
+    results["Members"] = member_geometry
+
+    # -------------------
+    # Determinacy Check
+    # -------------------
+
+    r = 3
+
+    determinate = (m + r == 2 * j)
+
+    results["Determinate"] = determinate
+
+    # -------------------
+    # Matrix Setup
+    # -------------------
+
+    equations = 2 * j
+
+    unknowns = m + r
+
+    A = np.zeros((equations, unknowns))
+    b = np.zeros(equations)
+
+    results["Matrix Rows"] = equations
+    results["Matrix Cols"] = unknowns
 
     return results
