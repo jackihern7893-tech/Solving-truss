@@ -560,26 +560,5 @@ if st.button("Analyze Truss"):
         st.session_state.loads
     )
 
-    st.subheader("Results")
-
-    for key, value in results.items():
-
-        if key == "Members":
-
-            st.subheader("Member Geometry")
-
-            for member in value:
-
-                st.write(
-                    f"{member['Member']} | "
-                    f"Length = {member['Length']} | "
-                    f"cx = {member['cx']} | "
-                    f"cy = {member['cy']}"
-                )
-
-        else:
-
-            st.metric(
-                label=key,
-                value=value
-            )
+    st.write("DEBUG OUTPUT:")
+    st.write(results)
