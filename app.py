@@ -564,17 +564,22 @@ if st.button("Analyze Truss"):
 
     for key, value in results.items():
 
-    if key == "Members":
+        if key == "Members":
 
-        st.subheader("Member Geometry")
+            st.subheader("Member Geometry")
 
-        for member in value:
+            for member in value:
 
-            st.write(member)
+                st.write(
+                    f"{member['Member']} | "
+                    f"Length = {member['Length']} | "
+                    f"cx = {member['cx']} | "
+                    f"cy = {member['cy']}"
+                )
 
-    else:
+        else:
 
-        st.metric(
-            label=key,
-            value=value
-        )
+            st.metric(
+                label=key,
+                value=value
+            )
