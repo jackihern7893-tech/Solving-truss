@@ -530,6 +530,20 @@ if len(st.session_state.nodes) > 0:
     ax.legend()
 
     st.pyplot(fig)
+    
+    st.header("Model Data")
+
+    st.write("Nodes")
+    st.write(st.session_state.nodes)
+
+    st.write("Members")
+    st.write(st.session_state.members)
+
+    st.write("Supports")
+    st.write(st.session_state.supports)
+
+    st.write("Loads")
+    st.write(st.session_state.loads)
 
 # ==================
 # ANALYSIS
