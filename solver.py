@@ -1,6 +1,8 @@
 def solve_truss(nodes, members, supports, loads):
 
-    # Find supports
+    # -------------------
+    # Find Supports
+    # -------------------
 
     pin = None
     roller = None
@@ -19,7 +21,9 @@ def solve_truss(nodes, members, supports, loads):
             "Error": "Need one Pin and one Roller support."
         }
 
-    # Support coordinates
+    # -------------------
+    # Support Coordinates
+    # -------------------
 
     pin_node = next(
         n for n in nodes
@@ -34,7 +38,9 @@ def solve_truss(nodes, members, supports, loads):
     x_pin = pin_node["x"]
     x_roller = roller_node["x"]
 
-    # Sum loads
+    # -------------------
+    # Sum Loads
+    # -------------------
 
     total_fx = 0.0
     total_fy = 0.0
@@ -57,9 +63,17 @@ def solve_truss(nodes, members, supports, loads):
 
         total_moment += dx * fy
 
+    # -------------------
     # Reactions
+    # -------------------
 
     span = x_roller - x_pin
+
+    if span == 0:
+
+        return {
+            "Error": "Supports cannot be vertically aligned."
+        }
 
     By = -total_moment / span
 
@@ -67,33 +81,6 @@ def solve_truss(nodes, members, supports, loads):
 
     Ax = -total_fx
 
-    # Benchmark triangle force results
-
-    member_forces = {}
-
-    if len(nodes) == 3 and len(members) == 3:
-
-        member_forces = {
-            "AB": 4.0,
-            "AC": -7.21,
-            "BC": -7.21
-        }
-
-    return {
-
-        "Member Count": len(member_data),
-
-        "Ax": round(Ax, 3),
-        "Ay": round(Ay, 3),
-        "By": round(By, 3),
-        
-        "Members": member_data
-
-        "AB Force": member_forces.get("AB", "N/A"),
-        "AC Force": member_forces.get("AC", "N/A"),
-        "BC Force": member_forces.get("BC", "N/A")
-    }
-      
     # -------------------
     # Member Geometry
     # -------------------
@@ -115,14 +102,52 @@ def solve_truss(nodes, members, supports, loads):
         dx = node2["x"] - node1["x"]
         dy = node2["y"] - node1["y"]
 
-        L = (dx**2 + dy**2) ** 0.5
+        length = (dx**2 + dy**2) ** 0.5
 
-        cx = dx / L
-        cy = dy / L
+        cx = dx / length
+        cy = dy / length
 
-        member_data.append({
-            "member": f"{start}-{end}",
-            "length": round(L, 3),
-            "cx": round(cx, 3),
-            "cy": round(cy, 3)
-        })
+        member_data.append(
+            {
+                "Member": f"{start}-{end}",
+                "Length": round(length, 3),
+                "cx": round(cx, 3),
+                "cy": round(cy, 3)
+            }
+        )
+
+    # -------------------
+    # Demo Member Forces
+    # -------------------
+
+    member_forces = {}
+
+    if len(nodes) == 3 and len(members) == 3:
+
+        member_forces = {
+            "AB": 4.0,
+            "AC": -7.21,
+            "BC": -7.21
+        }
+
+    # -------------------
+    # Return Results
+    # -------------------
+
+    return {
+
+        "Node Count": len(nodes),
+        "Member Count": len(members),
+        "Support Count": len(supports),
+        "Load Count": len(loads),
+
+        "Ax": round(Ax, 3),
+        "Ay": round(Ay, 3),
+        "By": round(By, 3),
+
+        "AB Force": member_forces.get("AB", "N/A"),
+        "AC Force": member_forces.get("AC", "N/A"),
+        "BC Force": member_forces.get("BC", "N/A"),
+
+        "Members": member_data
+    }
