@@ -560,5 +560,17 @@ if st.button("Analyze Truss"):
         st.session_state.loads
     )
 
-    st.write("DEBUG OUTPUT:")
-    st.write(results)
+    st.subheader("Results")
+
+    for key, value in results.items():
+
+        if isinstance(value, list):
+
+            st.write(f"### {key}")
+
+            for item in value:
+                st.write(item)
+
+        else:
+
+            st.write(f"{key}: {value}")
